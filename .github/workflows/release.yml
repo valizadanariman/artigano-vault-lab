@@ -1,0 +1,49 @@
+name: Build and publish release
+on:
+  push:
+    tags: ['v1.0.0']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: npm install --ignore-scripts
+      - run: npm run prepare:web
+      - run: npm test
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.os }}
+          path: release/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: release, merge-multiple: true}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --ignore-scripts && npm run prepare:web
+      - run: |
+          cp LICENSE web/LICENSE
+          (cd web && zip -qr ../release/ArtiganoVaultLab-1.0.0-web.zip .)
+          (cd release && sha256sum * > SHA256SUMS.txt)
+      - run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Artigano Vault Lab $GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md
+        env:
+          GH_TOKEN: ${{ github.token }}

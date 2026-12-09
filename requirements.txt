@@ -1,0 +1,2 @@
+# Optional real Vault companion; the 3D browser lab does not require this.
+cryptography>=44

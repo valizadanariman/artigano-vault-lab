@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artigano Vault Lab</title>
+<link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#11121b">
+<style>
+:root{--bg:#0b1020;--panel:#141c2e;--panel2:#1a2338;--line:#26324d;--fg:#e8eefc;--mut:#8fa0c4;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#3fb950;--warn:#f0b429;--err:#ff5d5d;--vio:#c9b5ff;--blue:#79c0ff;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1100px 560px at 15% -10%,#1d1748 0,#0b1020 58%) fixed,#0b1020;color:var(--fg);font-family:Inter,Segoe UI,system-ui,sans-serif}
+.app{max-width:1100px;margin:0 auto;padding:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.brand{display:flex;gap:10px;align-items:center}.logo{font-size:24px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:12px;padding:6px 9px}.brand b{display:block;font-size:17px}.brand small{color:var(--mut);font-size:12px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}.seg button{background:transparent;color:var(--mut);padding:8px 14px}.seg button.on{background:linear-gradient(135deg,var(--acc),#5a3fe0);color:#fff;box-shadow:0 4px 14px #7c5cff55}
+button{border:0;border-radius:10px;padding:10px 14px;color:#fff;background:var(--panel2);font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s,filter .12s;font-family:inherit}button:hover{filter:brightness(1.18)}button:active{transform:scale(.95)}button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:linear-gradient(135deg,var(--acc),#5a3fe0)}button.g{background:linear-gradient(135deg,#2e9e4a,#1f7a37)}button.r{background:linear-gradient(135deg,#d44,#a12b2b)}button.w{background:linear-gradient(135deg,#f0b429,#b8860b)}button.n,.ic{background:var(--panel2);border:1px solid var(--line)}
+.tools{display:flex;gap:6px}.ic{padding:8px 11px}
+.stage{position:relative;height:clamp(340px,62vw,620px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#070b16;box-shadow:0 10px 40px #0008}.stage:fullscreen{height:100vh;border-radius:0}
+canvas#c{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.lb{position:absolute;left:0;right:0;height:4%;background:#000;z-index:3;pointer-events:none}
+#cap{position:absolute;bottom:5.5%;left:50%;transform:translateX(-50%);z-index:4;background:#000c;border:1px solid #ffffff18;border-radius:10px;padding:7px 16px;font-weight:700;font-size:clamp(12px,1.7vw,17px);text-align:center;max-width:92%;pointer-events:none;backdrop-filter:blur(4px)}
+#prog{position:absolute;bottom:4%;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:4}
+#ttl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:7;font:700 clamp(20px,4vw,40px) Space Grotesk,Inter,sans-serif;opacity:0;pointer-events:none;background:radial-gradient(circle,#1a1450dd,#000e);text-align:center;padding:0 20px}
+#ttl.show{animation:tt 2.6s}@keyframes tt{0%{opacity:0;letter-spacing:6px}18%,78%{opacity:1;letter-spacing:1px}100%{opacity:0}}
+.hint{position:absolute;top:6%;right:10px;z-index:4;font-size:11px;color:#9fb0d8;pointer-events:none;text-shadow:0 1px 3px #000}
+#side{position:absolute;left:10px;top:6%;z-index:4;display:flex;flex-direction:column;gap:6px;pointer-events:none}#mini{width:150px;height:76px;border-radius:10px;border:1px solid var(--line)}
+.chip{background:#000a;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;width:fit-content}
+#zoom{position:absolute;right:10px;top:12%;z-index:6;display:flex;flex-direction:column;gap:6px}#zoom button{padding:4px 12px;font-size:18px;background:#000a;border:1px solid var(--line)}
+#hud{display:none;position:absolute;inset:0;z-index:5;pointer-events:none}
+#prompt{position:absolute;top:6%;left:50%;transform:translateX(-50%);background:#000d;border:1px solid var(--acc);border-radius:12px;padding:7px 14px;font-size:13px;text-align:center;max-width:56%;line-height:1.5;box-shadow:0 0 20px #7c5cff44}
+#joy{position:absolute;left:14px;bottom:9%;width:112px;height:112px;border-radius:50%;background:#ffffff12;border:2px solid #ffffff30;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#7c5cffcc}
+#acts{position:absolute;right:14px;bottom:9%;display:flex;gap:8px;pointer-events:auto}#acts button{width:56px;height:56px;border-radius:50%;font-size:16px}
+.dock{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sub{margin-top:8px;font-size:13px;color:var(--mut)}
+input[type=text]{flex:1;min-width:150px;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 14px;font-size:15px}select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}
+body.game #filmctl,body.game .filmonly{display:none}body:not(.game) #keys{display:none}
+#exp{background:linear-gradient(135deg,#1d1840,#141c2e);border:1px solid var(--acc);border-radius:14px;padding:12px 16px;min-height:84px}#exp h3{margin:0 0 5px;font-size:16px}#exp p{margin:0;font-size:14.5px;line-height:1.6;color:#d6def2}
+code{background:#0b1020;padding:1px 5px;border-radius:5px;color:var(--vio);word-break:break-all}
+.tabs{display:flex;gap:6px;overflow:auto;margin:10px 0 8px}.tabs button{background:var(--panel);color:var(--mut);border:1px solid var(--line);white-space:nowrap}.tabs button.on{color:#fff;border-color:var(--acc);background:#1c1750}.tabs button.new::after{content:" ●";color:var(--err)}
+.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.pane.on{display:block}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}td small{display:block;color:var(--mut);font-size:11.5px;line-height:1.4;margin-top:2px}td.v{font-family:Consolas,monospace;word-break:break-all;color:var(--vio);width:46%}
+ul.l{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:13px}ul.l li{padding:6px 0;border-bottom:1px solid var(--line);line-height:1.45}#why li{animation:in .5s}@keyframes in{from{opacity:0;transform:translateX(-10px)}}
+.rec{display:flex;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}.rec.sel{background:#262e5b;border-radius:8px}.rec code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb{background:var(--acc);border-radius:6px;padding:1px 7px;font-weight:700}
+#out{color:var(--ok);font-weight:700;margin-top:8px;min-height:20px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.gl div{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:#cfd8ee}.gl b{display:block;color:var(--vio);margin-bottom:3px}
+
+:root{--bg:#11121b;--panel:#191b27;--panel2:#232638;--line:#32364c;--acc:#a18aff;--acc2:#62d9e8;--mut:#a7afc8} .app{max-width:1440px;padding:clamp(12px,2.5vw,30px)}.brandmark{width:48px;height:48px}.brand b{font-size:19px;letter-spacing:-.4px}.notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin:14px 0}.notice strong{color:#c9b5ff;letter-spacing:1px}.notice button{margin-left:auto;font-size:12px;padding:7px 12px}.stage{height:clamp(320px,49vw,680px);border-radius:24px}.dock,.pane,#exp{padding:16px;border-radius:18px}.top{gap:14px}button{border-radius:12px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #62d9e8;outline-offset:3px}#exp{border-color:#4d427c;background:#1e1c31}.tabs button{border-radius:12px}.rec{overflow:hidden} .rec code{min-width:0}#txt{min-width:180px} @media(max-width:600px){.stage{height:420px}.brand b{font-size:16px}.notice button{margin-left:0}.hint{display:none}#mini{width:100px;height:52px}#prompt{max-width:70%;font-size:11px;top:26%}#joy{width:88px;height:88px}#knob{left:24px;top:24px}#acts button{width:44px;height:44px}#acts{gap:5px}.seg{width:100%;justify-content:center}.seg button{flex:1;padding:8px 6px}.dock{padding:10px}.row{gap:6px}}
+</style></head><body><div class="app">
+<header class="top"><div class="brand"><img class="brandmark" src="assets/icon.svg" alt="Artigano"><div><b>Artigano Vault Lab</b><small>Interactive encryption lab · v1.0.0</small></div></div>
+<div class="seg" id="seg"><button data-m="film" class="on">🎬 Cinema</button><button data-m="robot">🤖 Operator</button><button data-m="thief">🕵️ Adversary</button></div>
+<div class="tools"><button class="ic" id="snd" aria-label="Toggle sound">🔊</button><button class="ic" id="fs" aria-label="Fullscreen">⛶</button></div></header>
+<div class="notice"><strong>TRAINING SIMULATION</strong> · Local cryptography, simulated KMS and in-memory records. Never enter real secrets. <button id="restart" class="n">Reset lab</button></div><div class="stage" id="stage"><canvas id="c"></canvas><div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>
+<div id="side"><canvas id="mini" width="150" height="76"></canvas><div class="chip" id="c1">🔐 Vault v1</div><div class="chip" id="c2">🗄️ Records: 0</div></div>
+<div class="hint">Drag to orbit • scroll / pinch to zoom</div><div id="zoom"><button id="zi" aria-label="Zoom in">＋</button><button id="zo" aria-label="Zoom out">－</button></div>
+<div id="hud"><div id="prompt"></div><div id="joy"><i id="knob"></i></div><div id="acts"><button class="pri" id="aE">E</button><button class="n" id="aC">C</button><button class="w" id="aF">F</button></div></div>
+<div id="prog"></div><div id="cap" role="status">Loading 3D engine…</div><div id="ttl"></div></div>
+<div class="dock"><div class="row"><input type="text" id="txt" aria-label="Sample message" maxlength="18" value="Hello" placeholder="Sample message (not real secrets)"><div class="row" id="filmctl"><button class="act pri" id="bE">🔒 Encrypt</button><button class="act g" id="bD">🔓 Decrypt</button><button class="act r" id="bT">🕵️ Attack demo</button><button class="act w" id="bK">🔄 Rotate key</button></div></div>
+<div class="row sub"><span class="filmonly">Speed <select id="spd" aria-label="Playback speed"><option value="1.8">Slow</option><option value="1.25" selected>Normal</option><option value=".6">Fast</option></select></span><label class="filmonly"><input type="checkbox" id="man"> Step by step</label><button class="n filmonly" id="bN">⏭ Next</button><span id="keys">WASD / arrows: move • E: interact • C: crouch • F: test keys • scroll: zoom</span></div></div>
+<div id="exp"><h3>What is happening?</h3><p>Follow the explanation at each step. Encrypt a sample, decrypt it, and run the attack demo in Cinema mode, or explore the lab as Operator or Adversary.</p></div>
+<nav class="tabs"><button data-t="vals" class="on">🔎 Inspector</button><button data-t="log">📜 Event log</button><button data-t="db">🗄️ Records</button><button data-t="why">🛡️ Attack analysis</button><button data-t="gl">📘 Glossary</button></nav>
+<section class="pane on" id="p-vals"><table>
+<tr><td><b>Unwrapped DEK</b><small>A random 32-byte data key. Its unwrapped form is used temporarily; this demo cannot guarantee memory erasure.</small></td><td class="v" id="k1">—</td></tr>
+<tr><td><b>Wrapped DEK</b><small>The same DEK wrapped under a key-encryption key. The version prefix identifies the wrapping key.</small></td><td class="v" id="k2">—</td></tr>
+<tr><td><b>Nonce</b><small>A fresh random 12-byte nonce. It must not repeat with the same key. It is not secret.</small></td><td class="v" id="k3">—</td></tr>
+<tr><td><b>Auth tag</b><small>The final 16 bytes authenticate the ciphertext. Modified ciphertext fails verification.</small></td><td class="v" id="k5">—</td></tr>
+<tr><td><b>Ciphertext</b><small>Nonce + ciphertext + authentication tag, encoded as Base64.</small></td><td class="v" id="k4">—</td></tr>
+<tr><td><b>Result</b><small>Result of the last operation.</small></td><td class="v" id="k6" style="color:var(--ok)">—</td></tr></table><div id="out"></div></section>
+<section class="pane" id="p-log"><ul class="l" id="log"></ul></section>
+<section class="pane" id="p-db"><div id="recs"></div></section>
+<section class="pane" id="p-why"><ul class="l" id="why"><li style="color:var(--mut)">Run an attack demonstration in Cinema or Adversary mode. Local cryptographic test results appear here.</li></ul></section>
+<section class="pane" id="p-gl"><div class="gl">
+<div><b>KMS</b>A key management system stores and manages keys. The 3D lab models Vault Transit.</div><div><b>Wrapping key (student-key)</b>Remains inside the simulated KMS and wraps or unwraps DEKs.</div>
+<div><b>Envelope encryption</b>Data is encrypted with a DEK, and the DEK is encrypted with a wrapping key.</div><div><b>AES-256-GCM</b>Authenticated encryption with a 256-bit key; GCM protects confidentiality and integrity.</div>
+<div><b>Token and policy</b>A token identifies an authorized caller; policy controls its allowed operations.</div><div><b>Rotation</b>Create a new wrapping key version. Retained old versions can still unwrap older records.</div></div></section>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="lab.js"></script><script src="register.js"></script></body></html>

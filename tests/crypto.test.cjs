@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const {webcrypto}=require('node:crypto');
+const code=fs.readFileSync(require('node:path').join(__dirname,'../web/lab.js'),'utf8').split('const escapeHtml=')[0];
+const ctx=vm.createContext({crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,Uint8Array});
+vm.runInContext(code+'\nglobalThis.api={V,rb,gen,imp,seal,aesDec,TE,unb64,b64};',ctx);
+const {V,rb,imp,seal,aesDec,TE,b64}=ctx.api;
+const pack=s=>new Uint8Array([...s.n,...s.ct]);
+test('Web Crypto lab: round trip, distinct DEKs/nonces and tamper rejection',async()=>{
+ await V.init(); const a=await V.newDek(V.token),b=await V.newDek(V.token);
+ assert.equal(a.dek.length,32);assert.notEqual(b64(a.dek),b64(b.dek));
+ const s=await seal(await imp(a.dek,'encrypt'),TE.encode('Artigano'));const s2=await seal(await imp(a.dek,'encrypt'),TE.encode('Artigano'));
+ assert.equal(s.n.length,12);assert.notEqual(b64(s.n),b64(s2.n));assert.equal(s.ct.length,24);
+ const unwrapped=await V.decDek(a.edek,V.token);assert.equal(await aesDec(unwrapped,pack(s)),'Artigano');
+ const bad=pack(s);bad[bad.length-1]^=1;await assert.rejects(()=>aesDec(unwrapped,bad));await assert.rejects(()=>aesDec(rb(32),pack(s)));
+ await assert.rejects(()=>V.decDek(a.edek,'wrong'),/403/);await assert.rejects(()=>V.rotate('wrong'),/403/);
+ await V.rotate(V.token);const next=await V.newDek(V.token);assert.match(next.edek,/^vault:v2:/);assert.equal(b64(await V.decDek(a.edek,V.token)),b64(a.dek));
+});

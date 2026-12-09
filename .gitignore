@@ -1,0 +1,16 @@
+node_modules/
+web/vendor/
+web/LICENSE
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.db
+*.db-*
+*.log
+build/
+dist/
+release/
+*.spec
+.DS_Store
